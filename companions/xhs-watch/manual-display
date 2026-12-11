@@ -1,0 +1,44 @@
+#!/bin/bash
+set -eu
+umask 077
+jobs=$PWD
+dir="$RUNTIME_DIRECTORY"
+export PATH=/opt/node-v26.2.0-linux-x64/bin:/usr/bin:/bin
+node --experimental-strip-types manual-check.ts > "$dir/manual-state" 2>&1 &
+browser=$!
+trap 'kill -INT "$browser" 2>/dev/null || :' EXIT
+for i in {1..120}; do
+  [ -s "$dir/content-rectangle" ] && break
+  kill -0 "$browser" 2>/dev/null || break
+  sleep .5
+done
+if ! [ -s "$dir/content-rectangle" ]; then
+  wait "$browser"
+  node --experimental-strip-types check-account.ts
+  touch data/company-login-confirmed
+  exit 0
+fi
+rectangle=$(cat "$dir/content-rectangle")
+[[ "$rectangle" =~ ^[0-9]+x[0-9]+\+[0-9]+\+[0-9]+$ ]]
+/usr/bin/x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -unixsock "$dir/vnc.sock" -rfbport 0 -rfbportv6 0 -no6 -clip "$rectangle" -input MB -buttonmap 12345-10000 -nosel -noremote -novncconnect -forever -shared -quiet >"$dir/vnc.log" 2>&1 &
+vnc=$!
+proxy=''
+cleanup() { if [ -n "$proxy" ]; then kill "$proxy" 2>/dev/null || :; fi; kill "$vnc" 2>/dev/null || :; }
+trap 'cleanup; kill -INT "$browser" 2>/dev/null || :' EXIT
+for i in {1..50}; do [ -S "$dir/vnc.sock" ] && break; sleep .1; done
+test -S "$dir/vnc.sock"
+if ss -lntp | grep -q "pid=$vnc,"; then echo UNEXPECTED_TCP_LISTENER; exit 1; fi
+python3 - "$dir/vnc.sock" <<'PY'
+import socket,sys
+with socket.socket(socket.AF_UNIX) as s:
+ s.settimeout(4); s.connect(sys.argv[1]); assert s.recv(12).startswith(b'RFB ')
+PY
+/usr/bin/websockify --token-plugin=TokenFile --token-source="$jobs/../../state/browser-container/vnc-token" 127.0.0.1:39784 >/dev/null 2>&1 &
+proxy=$!
+sleep .5
+kill -0 "$proxy"
+wait "$browser"
+cleanup
+node --experimental-strip-types check-account.ts
+touch data/company-login-confirmed
+echo COMPANY_XHS_LOGIN_AND_BRAND_VERIFIED

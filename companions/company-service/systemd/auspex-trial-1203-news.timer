@@ -1,0 +1,9 @@
+[Unit]
+Description=AUSPEX company trial news timer
+[Timer]
+OnCalendar=*-*-* 09:40:00 Asia/Shanghai
+OnCalendar=*-*-* 10:10:00 Asia/Shanghai
+OnCalendar=*-*-* 11..23:10,40:00 Asia/Shanghai
+[Install]
+WantedBy=timers.target
+

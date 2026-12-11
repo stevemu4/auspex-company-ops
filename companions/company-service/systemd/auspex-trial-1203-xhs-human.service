@@ -1,0 +1,14 @@
+[Unit]
+Description=AUSPEX private Xiaohongshu sign-in window
+After=network-online.target
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/.local/share/auspex-trial-1203/jobs/xhs
+RuntimeDirectory=auspex-xhs-login
+RuntimeDirectoryMode=0700
+UMask=0077
+PrivateTmp=true
+TimeoutStopSec=15
+RuntimeMaxSec=30min
+ExecStart=/usr/bin/flock -n data/company-job.lock /usr/bin/xvfb-run -a -s "-screen 0 1400x1000x24 -nolisten tcp" /home/ubuntu/.local/share/auspex-trial-1203/jobs/xhs/manual-display

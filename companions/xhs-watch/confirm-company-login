@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+umask 077
+cd /home/ubuntu/.local/share/auspex-trial-1203/jobs/xhs
+export PATH=/opt/node-v26.2.0-linux-x64/bin:/usr/bin:/bin
+/usr/bin/flock -n data/company-job.lock node --experimental-strip-types check-account.ts
+touch data/company-login-confirmed
+printf '%s\n' '小红书登录验证通过，公司采集定时器已就绪。'

@@ -1,0 +1,7 @@
+[Unit]
+Description=AUSPEX company trial manual timer
+[Timer]
+OnCalendar=*-*-* *:*:00
+[Install]
+WantedBy=timers.target
+

@@ -1,0 +1,14 @@
+[Unit]
+Description=AUSPEX company trial scheduled job
+After=auspex-trial-1203.service
+Requires=auspex-trial-1203.service
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/.local/share/auspex-trial-1203/jobs/xhs
+UMask=0077
+Environment=PATH=/opt/node-v26.2.0-linux-x64/bin:/usr/bin:/bin
+
+ExecStart=/usr/bin/flock -n -E 0 data/company-job.lock /opt/node-v26.2.0-linux-x64/bin/node --experimental-strip-types company-cycle.ts scheduled
+TimeoutStartSec=45min
+

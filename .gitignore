@@ -1,0 +1,14 @@
+.env*
+*.tgz
+*.tar
+*.db
+*.sqlite*
+*.pem
+*.key
+*.p12
+node_modules/
+.next/
+__pycache__/
+data/
+state/
+ssh-ctl

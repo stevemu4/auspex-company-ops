@@ -1,0 +1,15 @@
+[Unit]
+Description=AUSPEX company trial news job
+After=auspex-trial-1203.service
+Requires=auspex-trial-1203.service
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/.local/share/auspex-trial-1203/jobs/news
+UMask=0077
+Environment=PATH=/opt/node-v26.2.0-linux-x64/bin:/usr/bin:/bin
+EnvironmentFile=/home/ubuntu/.local/share/auspex-trial-1203/state/news.env
+Environment=AUSPEX_SCHEDULER_ENABLED=true AUSPEX_SCHEDULE_WINDOW=true
+ExecStart=/opt/node-v26.2.0-linux-x64/bin/node -e "require('./index.js').main_handler().catch(()=>process.exitCode=1)"
+TimeoutStartSec=45min
+

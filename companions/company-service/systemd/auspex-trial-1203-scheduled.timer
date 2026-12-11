@@ -1,0 +1,8 @@
+[Unit]
+Description=AUSPEX company trial scheduled timer
+[Timer]
+OnCalendar=*-*-* 09:10:00 Asia/Shanghai
+OnCalendar=*-*-* 09..23:00,15,30,45:00 Asia/Shanghai
+[Install]
+WantedBy=timers.target
+

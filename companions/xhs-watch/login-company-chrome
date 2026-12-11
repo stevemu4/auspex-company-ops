@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+umask 077
+p=/home/ubuntu/.local/share/auspex-trial-1203/jobs/xhs/data/browser-profile
+if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then printf '%s\n' '请在 JumpServer 的公司 Linux 图形桌面中打开此命令。'; exit 2; fi
+/usr/bin/google-chrome-stable --user-data-dir="$p" --no-first-run --no-default-browser-check --disable-sync 'https://www.xiaohongshu.com/explore'
+
+exec /home/ubuntu/.local/share/auspex-trial-1203/jobs/xhs/confirm-company-login

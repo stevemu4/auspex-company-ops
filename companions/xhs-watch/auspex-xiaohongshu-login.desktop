@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AUSPEX 小红书登录
+Comment=在独立公司浏览器内登录小红书，登录后关闭此窗口供巡检使用
+Exec=/home/ubuntu/.local/share/auspex-trial-1203/jobs/xhs/login-company-chrome
+Icon=google-chrome
+Terminal=false
+Categories=Network;
