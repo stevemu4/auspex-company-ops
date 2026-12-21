@@ -1,5 +1,6 @@
 """Check the company build's application sources and deployed task checksums against Git."""
 import argparse
+import re
 import hashlib
 from pathlib import Path
 import subprocess
@@ -54,6 +55,19 @@ def main():
     private = Path(__file__).resolve().parent
     public_tree = tracked(args.product)
     private_tree = tracked(private)
+    record = "releases/" + args.release.name
+    def recorded(name):
+        return subprocess.check_output(["git", "-C", private, "show", f"HEAD:{record}/{name}"])
+
+    text = recorded("README.md").decode()
+    revision = re.search(r"/auspex/commit/([0-9a-f]{40})", text)
+    build = re.search(r"构建(?: ID 为)? *`([a-zA-Z0-9_-]+)`", text)
+    actual = subprocess.check_output(["git", "-C", args.product, "rev-parse", "HEAD"]).decode().strip()
+    if not revision or revision[1] != actual:
+        raise SystemExit("Unmatched product revision")
+    build_path = args.site / ".next/BUILD_ID"
+    if not build or not build_path.is_file() or build_path.is_symlink() or build_path.read_text().strip() != build[1]:
+        raise SystemExit("Unmatched or missing BUILD_ID")
     # The public repo uses separate company datasets and a synthetic ticket fixture.
     external = {
         "lib/opportunities/store-map-points.ts", "lib/opportunities/national-store-directory.ts",
@@ -62,18 +76,31 @@ def main():
     }
     mismatches = []
     count = 0
-    for directory in ("app", "lib", "agents", "shared", "cloud-scheduler", "scripts", "tests", "public", "ops"):
-        for path in (args.site / directory).rglob("*"):
-            if not path.is_file():
-                continue
-            name = path.relative_to(args.site).as_posix()
-            if name in external:
-                continue
+    roots = ("app", "lib", "agents", "shared", "cloud-scheduler", "scripts", "tests", "public", "ops")
+    required = {name for name in public_tree if name.split("/")[0] in roots}
+    required.update({"package.json", "package-lock.json", "next.config.ts", "tsconfig.json", "postcss.config.mjs"})
+    for name in sorted(required):
+        path = args.site / name
+        if not path.is_file() or not path.stat().st_size or path.resolve() != args.site.resolve() / name:
+            mismatches.append(name)
+        elif name not in external:
             count += 1
             if public_tree.get(name) != blob_id(path):
                 mismatches.append(name)
+    for directory in roots:
+        for path in (args.site / directory).rglob("*"):
+            name = path.relative_to(args.site).as_posix()
+            if path.is_symlink() or (path.is_file() and name not in required):
+                mismatches.append(name)
     for manifest, mapping in (("deployed-source.sha256", source_path), ("systemd.sha256", unit_path)):
-        for expected, deployed in read_hashes(args.release / manifest):
+        path = args.release / manifest
+        if path.is_symlink() or path.read_bytes() != recorded(manifest) or not path.read_bytes().strip():
+            raise SystemExit("Missing or modified manifest: " + manifest)
+        seen = set()
+        for expected, deployed in read_hashes(path):
+            if deployed in seen or not re.fullmatch("[a-f0-9]{64}", expected):
+                raise SystemExit("Invalid manifest entry")
+            seen.add(deployed)
             name = mapping(deployed)
             repo = private if name in private_tree else args.product
             data = subprocess.run(["git", "-C", repo, "show", "HEAD:" + name], capture_output=True)
