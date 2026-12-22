@@ -8,7 +8,7 @@
 
 历史发布目录中的 `publish.py` 是对应构建的发布脚本，绑定当时的构建和回退基线。执行时还依赖本机授权的远程连接及公司构建产物。
 
-查看 [2026 年 12 月 21 日公司站发布记录](./releases/company-20261221-round3/README.md) 和 [上一版核对记录](./releases/company-20261216-review-loop/README.md)。
+查看 [2026 年 12 月 22 日包材图鉴发布记录](./releases/company-20261222-packaging/README.md)、[2026 年 12 月 21 日公司站发布记录](./releases/company-20261221-round3/README.md) 和 [上一版核对记录](./releases/company-20261216-review-loop/README.md)。
 
 发布核验使用下列命令，产品与运维仓库应检出本次已推送的提交。两个校验清单来自目标主机。
 
