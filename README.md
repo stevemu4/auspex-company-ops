@@ -8,7 +8,7 @@
 
 历史发布目录中的 `publish.py` 是对应构建的发布脚本，绑定当时的构建和回退基线。执行时还依赖本机授权的远程连接及公司构建产物。
 
-查看 [2026 年 12 月 28 日磨砂档案柜发布记录](./releases/company-20261228-cabinet/README.md)、[2026 年 12 月 25 日研究版发布记录](./releases/company-20261225-research/README.md)、[2026 年 12 月 24 日蓝色版发布记录](./releases/company-20261224-blue/README.md)、[2026 年 12 月 22 日包材图鉴发布记录](./releases/company-20261222-packaging/README.md)、[2026 年 12 月 21 日公司站发布记录](./releases/company-20261221-round3/README.md) 和 [上一版核对记录](./releases/company-20261216-review-loop/README.md)。
+查看 [2026 年 12 月 29 日品牌移除记录](./releases/company-20261229-retire-llc/README.md)、[2026 年 12 月 28 日磨砂档案柜发布记录](./releases/company-20261228-cabinet/README.md)、[2026 年 12 月 25 日研究版发布记录](./releases/company-20261225-research/README.md)、[2026 年 12 月 24 日蓝色版发布记录](./releases/company-20261224-blue/README.md)、[2026 年 12 月 22 日包材图鉴发布记录](./releases/company-20261222-packaging/README.md)、[2026 年 12 月 21 日公司站发布记录](./releases/company-20261221-round3/README.md) 和 [上一版核对记录](./releases/company-20261216-review-loop/README.md)。
 
 发布核验使用下列命令，产品与运维仓库应检出本次已推送的提交。两个校验清单来自目标主机。
 
@@ -18,7 +18,7 @@ python3 verify-release.py <公司构建源码目录> <产品仓库目录> releas
 
 ### 公司版核验补充（CO01、CO09）
 
-核验使用已登记版本的源码、对应产品提交和实际构建产生的 `.next/BUILD_ID`。以运维仓 HEAD 中的发布记录为准。外部业务占位文件只校验存在性，必须另核公司数据集。离线回归用 `python3 test_verify.py <c11b40e 产品克隆>`，测试中的标记仅作合成输入。
+核验使用已登记版本的源码、对应产品提交和实际构建产生的 `.next/BUILD_ID`。以运维仓 HEAD 中的发布记录为准。外部业务占位文件只校验存在性，必须另核公司数据集。在装入公司数据集的源码目录运行 `npm run test:datasets`，并按发布记录核对采集名单、下载表和索引，避免旧数据重新引入已移除品牌。离线回归用 `python3 test_verify.py <c11b40e 产品克隆>`，测试中的标记仅作合成输入。
 
 回退前记录两个仓库的提交、当前与上一 BUILD_ID、独立采集程序与服务清单、定时器状态和在途任务。另存 PostgreSQL 一致性备份（含案卷、权限、计量与检查点）、采集 SQLite 一致性备份、媒体及索引、会话与配置、手工队列回执。凭据及会话只留在授权加密存储。隔离恢复时先停写并关闭外联，核对表计数、历史版本、抽样媒体、待处理任务和用量，再按同一发布记录核对 Web、独立任务与服务。正常代码回退保留新数据，发现结构不兼容先暂停并审批。跨版本恢复时逐项对账，不重放费用未知的请求。核验脚本不访问生产，也不证明备份能恢复。
 
